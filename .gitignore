@@ -1,0 +1,6 @@
+/target/
+/certs/
+*.pem
+*.key
+*.sock
+Cargo.rs.bk

@@ -1,0 +1,27 @@
+# User-level systemd unit for quic-waypipe-server.
+#
+# Install & enable:
+#   mkdir -p ~/.config/systemd/user
+#   cp contrib/systemd/quic-waypipe-server.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now quic-waypipe-server.service
+#
+# Optional (start automatically at boot before login):
+#   loginctl enable-linger "$USER"
+
+[Unit]
+Description=quic-waypipe QUIC relay server
+After=graphical-session.target pipewire-pulse.service pulseaudio.service
+# Prevent crash-looping before initial certificate provisioning from client GUI.
+# Adjust this path if XDG_CONFIG_HOME or QWP_REMOTE_CONFIG_DIR is customized.
+ConditionPathExists=%h/.config/quic-waypipe/server/server-cert.pem
+
+[Service]
+Type=simple
+# Adjust ExecStart to match your installed binary path and listen address.
+ExecStart=%h/.local/bin/quic-waypipe-server --listen 0.0.0.0:4433
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

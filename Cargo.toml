@@ -1,0 +1,50 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/quic-waypipe-core",
+    "crates/quic-waypipe-relay",
+    "crates/quic-waypipe-server",
+    "crates/quic-waypipe-client",
+    "crates/quic-waypipe-gui",
+    "crates/quic-waypipe-bench",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+anyhow = "1.0"
+bytes = "1.7"
+clap = { version = "4.5", features = ["derive"] }
+libpulse-binding = "2.28"
+libpulse-simple-binding = "2.28"
+opus = "0.3"
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"] }
+rcgen = { version = "0.13", default-features = false, features = ["crypto", "aws_lc_rs", "pem"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+rustls-pemfile = "2.1"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+socket2 = "0.6"
+tokio = { version = "1.40", default-features = false }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+quic-waypipe-core = { path = "crates/quic-waypipe-core" }
+quic-waypipe-relay = { path = "crates/quic-waypipe-relay" }
+quic-waypipe-server = { path = "crates/quic-waypipe-server" }
+quic-waypipe-client = { path = "crates/quic-waypipe-client" }
+quic-waypipe-gui = { path = "crates/quic-waypipe-gui" }
+
+[profile.release]
+lto = "thin"
+strip = true
+
+# Release optimizations with symbols kept for perf / flamegraph.
+# Usage: cargo build --profile profiling -p quic-waypipe-server
+[profile.profiling]
+inherits = "release"
+debug = "line-tables-only"
+strip = false
